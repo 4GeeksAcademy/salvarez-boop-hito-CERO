@@ -1,31 +1,45 @@
-export function unique<T>(items: readonly T[]): T[] {
-  return [...new Set(items)];
+import type { Carrier, Product, ProductCategory, Shipment, WarehouseLocation } from "../types/models";
+
+export function filterProductsByWarehouse(
+  products: Product[],
+  warehouse: WarehouseLocation,
+): Product[] {
+  return products.filter((product) => product.warehouse === warehouse);
 }
 
-export function uniqueBy<T, K>(items: readonly T[], keySelector: (item: T) => K): T[] {
-  const seen = new Set<K>();
-
-  return items.filter((item) => {
-    const key = keySelector(item);
-
-    if (seen.has(key)) {
-      return false;
-    }
-
-    seen.add(key);
-    return true;
-  });
+export function filterProductsByCategory(
+  products: Product[],
+  category: ProductCategory,
+): Product[] {
+  return products.filter((product) => product.category === category);
 }
 
-export function chunk<T>(items: readonly T[], size: number): T[][] {
-  if (!Number.isInteger(size) || size <= 0) {
-    throw new RangeError("Chunk size must be a positive integer.");
-  }
-
-  const chunks: T[][] = [];
-  for (let index = 0; index < items.length; index += size) {
-    chunks.push(items.slice(index, index + size));
-  }
-
-  return chunks;
+export function filterLowStockProducts(products: Product[]): Product[] {
+  return products.filter(
+    (product) => product.stockQuantity <= product.minStockThreshold,
+  );
 }
+
+export function sortProductsByStock(
+  products: Product[],
+  order: "asc" | "desc",
+): Product[] {
+  return [...products].sort((left, right) =>
+    order === "asc"
+      ? left.stockQuantity - right.stockQuantity
+      : right.stockQuantity - left.stockQuantity,
+  );
+}
+
+export function sortCarriersByReliability(
+  carriers: Carrier[],
+  order: "asc" | "desc",
+): Carrier[] {
+  return [...carriers].sort((left, right) =>
+    order === "asc"
+      ? left.onTimeRate - right.onTimeRate
+      : right.onTimeRate - left.onTimeRate,
+  );
+}
+
+

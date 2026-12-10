@@ -1,28 +1,27 @@
-export function linearSearch<T>(items: readonly T[], predicate: (item: T) => boolean): number {
-  return items.findIndex(predicate);
+import type { Product, Shipment } from "../types/models";
+export function findProductBySKU(products: Product[], sku: string): Product | null {
+  const normalizedSku = sku.toLowerCase();
+  return products.find((product) => product.sku.toLowerCase() === normalizedSku) ?? null;
 }
 
-export function binarySearch<T>(
-  items: readonly T[],
-  target: T,
-  compare: (left: T, right: T) => number,
+export function findShipmentById(shipments: Shipment[], id: string): Shipment | null {
+  return shipments.find((shipment) => shipment.id === id) ?? null;
+}
+
+export function binarySearchProductByWeight(
+  sortedProducts: Product[],
+  targetWeight: number,
 ): number {
   let low = 0;
-  let high = items.length - 1;
+  let high = sortedProducts.length - 1;
 
   while (low <= high) {
     const middle = Math.floor((low + high) / 2);
-    const comparison = compare(items[middle], target);
+    const weight = sortedProducts[middle].weightKg;
 
-    if (comparison === 0) {
-      return middle;
-    }
-
-    if (comparison < 0) {
-      low = middle + 1;
-    } else {
-      high = middle - 1;
-    }
+    if (weight === targetWeight) return middle;
+    if (weight < targetWeight) low = middle + 1;
+    else high = middle - 1;
   }
 
   return -1;
